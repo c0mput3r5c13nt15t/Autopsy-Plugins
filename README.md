@@ -57,6 +57,8 @@ New modules, all in the `Evidence_Toolkit` folder. They need no bundled programs
 - **USB Storage Devices**: maker, model, serial number, last volume label and drive letter, and when each stick was first and last connected and removed. Windows XP stores no such times, so there only the time of the registry key is shown. Drives that Windows runs through its SCSI driver (UASP) are not covered. Changes that are only in the registry's `.LOG` files are not read; the module warns when that can matter.
 - **BitLocker Recovery Keys**: recovery keys in text files, also when the file was renamed, plus shortcuts and recently opened documents that show the ID of a key file. Compare the ID with the one an encrypted drive asks for.
 - **FileZilla and VLC**: FileZilla servers with user, stored password and last folders, logged transfers, and media recently played in VLC with the saved play position. FileZilla log times are the computer's local time.
+- **Password-Protected Archives**: names, sizes and CRC32 checksums inside encrypted ZIP and 7z archives, without the password. Equal size and CRC32 point to the same file in two archives. Archives without encryption are left out. RAR is not supported. ZIP files with AES encryption often store no checksum.
+- **Secure Deletion Tools**: traces of Secure Eraser, Eraser, SDelete, CCleaner, BleachBit, WipeFile, File Shredder and PrivaZer: installed programs, program starts, and possible report files in their folders. The reports themselves are not interpreted.
 
 ## Tests
 `tests/run.sh` runs all tests on Linux against the real Autopsy 4.23.1 libraries and a real case database. The first run downloads about 1.3 GB. See `tests/setup.sh` for what it needs.

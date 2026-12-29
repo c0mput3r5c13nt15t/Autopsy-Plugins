@@ -19,8 +19,10 @@ class SourceModule(DataSourceIngestModule):
 
     prepare() creates the result types and stores them in self.types.
     jobs() returns (file, reader) pairs. A reader gets the file and the path of
-    a temporary copy, and yields the results it created.
+    a temporary copy, and yields the results it created. With copies = False
+    there is no copy and the path is None.
     """
+    copies = True
     name = None
     folder = None
 
@@ -48,7 +50,8 @@ class SourceModule(DataSourceIngestModule):
             path = None
             found = []
             try:
-                path = self.results.copy_to_temp(source)
+                if self.copies:
+                    path = self.results.copy_to_temp(source)
                 for artifact in reader(source, path):
                     found.append(artifact)
             except (Exception, JavaException) as error:

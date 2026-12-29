@@ -2,6 +2,7 @@
 import contextlib
 import os
 
+from jarray import zeros
 from java.io import File
 from org.sleuthkit.autopsy.casemodule import Case
 from org.sleuthkit.autopsy.datamodel import ContentUtils
@@ -9,6 +10,7 @@ from org.sleuthkit.datamodel import BlackboardArtifact
 from org.sleuthkit.datamodel import BlackboardAttribute
 from org.sleuthkit.datamodel import TskData
 
+LONG = BlackboardAttribute.TSK_BLACKBOARD_ATTRIBUTE_VALUE_TYPE.LONG
 STRING = BlackboardAttribute.TSK_BLACKBOARD_ATTRIBUTE_VALUE_TYPE.STRING
 DATETIME = BlackboardAttribute.TSK_BLACKBOARD_ATTRIBUTE_VALUE_TYPE.DATETIME
 
@@ -73,3 +75,32 @@ class Results(object):
             yield path
         finally:
             os.remove(path)
+
+
+class ContentFile(object):
+    """Lets Python read a file in the case directly, without a temporary copy."""
+
+    def __init__(self, content):
+        self.content = content
+        self.size = content.getSize()
+        self.position = 0
+
+    def seek(self, offset, whence=0):
+        self.position = max(0, offset + (0, self.position, self.size)[whence])
+
+    def tell(self):
+        return self.position
+
+    def read(self, count=-1):
+        left = max(0, self.size - self.position)
+        count = left if count is None or count < 0 else min(count, left)
+        parts = []
+        while count > 0:
+            chunk = zeros(min(count, 1024 * 1024), "b")
+            done = self.content.read(chunk, self.position, len(chunk))
+            if done <= 0:
+                break
+            parts.append(chunk[:done].tostring())
+            self.position += done
+            count -= done
+        return b"".join(parts)
