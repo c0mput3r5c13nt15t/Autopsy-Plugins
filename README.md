@@ -3,6 +3,8 @@
 This is a repository of Autopsy Python Plugins.  You can download all of them and place them in the python plugin directory.  All the plugins will recompile on execution.
 
 - [Autopsy-Plugins](#autopsy-plugins)
+  - [Evidence Toolkit](#evidence-toolkit)
+  - [Tests](#tests)
   - [Plugin Overview](#plugin-overview)
     - [AD1_Extractor](#ad1_extractor)
     - [Amazon Echosystem Parser](#amazon-echosystem-parser)
@@ -14,15 +16,12 @@ This is a repository of Autopsy Python Plugins.  You can download all of them an
     - [Cuckoo](#cuckoo)
     - [DJI Phantom Drone Parser](#dji-phantom-drone-parser)
     - [Parse File History](#parse-file-history)
-    - [Gui Test](#gui-test)
-    - [Gui Test With Settings](#gui-test-with-settings)
     - [LevelDB Parser](#leveldb-parser)
     - [MacFSEvents](#macfsevents)
     - [MacOSX Recent](#macosx-recent)
     - [MacOSX Safari](#macosx-safari)
     - [Mac Mail Parser](#mac-mail-parser)
     - [Mass Export By Extension](#mass-export-by-extension)
-    - [Obsolete](#obsolete)
     - [Parse PList](#parse-plist)
     - [Parse QNX Image](#parse-qnx-image)
     - [Parse SQLite DBs](#parse-sqlite-dbs)
@@ -43,8 +42,6 @@ This is a repository of Autopsy Python Plugins.  You can download all of them an
     - [Parse RingCentral](#parse-ringcentral)
     - [Shimache Parser](#shimache-parser)
     - [Spotlight Parser](#spotlight-parser)
-    - [Thumbcache Parser](#thumbcache-parser)
-    - [Thumbs Parser](#thumbs-parser)
     - [Timesketch](#timesketch)
     - [UAL Parser](#ual-parser)
     - [Volatility (3 plugins in this directory)](#volatility-3-plugins-in-this-directory)
@@ -52,6 +49,14 @@ This is a repository of Autopsy Python Plugins.  You can download all of them an
     - [Windows Internals](#windows-internals)
   - [Linux Compatible Plugins](#linux-compatible-plugins)
   - [Need Help?](#need-help)
+
+## Evidence Toolkit
+New modules, all in the `Evidence_Toolkit` folder. They need no bundled programs. Copy the whole folder into Autopsy's Python plugin folder (Tools > Python Plugins) and restart Autopsy.
+
+- **Thumbnails (Thumbcache and Thumbs.db)**: lists every thumbnail under Data Artifacts > Thumbnails, with its ID, MD5 and dimensions, plus the original file name and date where Thumbs.db stores them. The pictures are added below the database file they came from. Replaces the former Thumbcache and Thumbs parsers. It cannot name the original file for thumbcache entries, because Windows stores only an ID there. Very old Thumbs.db pictures without a complete JPEG header are listed by name but not extracted.
+
+## Tests
+`tests/run.sh` runs all tests on Linux against the real Autopsy 4.23.1 libraries and a real case database. The first run downloads about 1.3 GB. See `tests/setup.sh` for what it needs.
 
 ## Plugin Overview
 Here is a brief overview of all of the plugins.
@@ -85,12 +90,6 @@ To-Do
 ### Parse File History
 Export the Catalog1.edb file and then call the command line version of the Expor_FileHistory.  A sqlite database that contains the File History information is created and then imported into the extracted view section of Autopsy.
 
-### [Gui Test](./Gui_Test/README.md)
-Example of the different types of things you can do with the GUI portion of Autopsy Python Plugins.
-
-### [Gui Test With Settings](./Gui_Test_With_Settings/README.md)
-Example of the saving and retrieving of settings from the GUI of an Autopsy Python Plugin.
-
 ### LevelDB Parser
 To-Do
 ### MacFSEvents
@@ -105,8 +104,6 @@ To-Do
 ### Mass Export By Extension
 To-Do
 
-### Obsolete 
-Here lies the plugins no longer maintained as they are now integrated into Autopsy main.
 ### Parse PList
 Parse any plist and convert it to a SQLite database and then import the information into the extracted contant.
 
@@ -167,12 +164,6 @@ Export the System Registry Hive and then call the command line version of the sh
 ### Spotlight Parser
 Parses the Spotlight data from the macos.
 
-### Thumbcache Parser
-Export all the thumbcache_*.db files in the image and then run the [thumbcache_viewer_cmd](https://github.com/thumbcacheviewer/thumbcacheviewer) program against them and export the embedded files to the ModuleOutput directory so that the files can then be added back into Autopsy.
-
-### Thumbs Parser
-Export all the thumbs.db files in the image and then run the [thumbs_viewer](https://github.com/thumbsviewer/thumbsviewer) program against them and export the embedded files to the ModuleOutput directory so that the files can then be added back into Autopsy.
-
 ### Timesketch
 Export all date/time data to a Timesketch server
 
@@ -195,7 +186,6 @@ The following plugins are compatible on Linux systems.  Other plugins may work, 
 * CCM Recently Used Apps
 * Create Datasource Hashset
 * File History
-* Gui Test Plugins
 * Hash Images
 * Jump List AD
 * MacFSEvents
