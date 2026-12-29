@@ -1,4 +1,5 @@
 """Helpers shared by the toolkit's Autopsy modules."""
+import contextlib
 import os
 
 from java.io import File
@@ -9,7 +10,7 @@ from org.sleuthkit.datamodel import BlackboardAttribute
 from org.sleuthkit.datamodel import TskData
 
 STRING = BlackboardAttribute.TSK_BLACKBOARD_ATTRIBUTE_VALUE_TYPE.STRING
-LONG = BlackboardAttribute.TSK_BLACKBOARD_ATTRIBUTE_VALUE_TYPE.LONG
+DATETIME = BlackboardAttribute.TSK_BLACKBOARD_ATTRIBUTE_VALUE_TYPE.DATETIME
 
 
 class Results(object):
@@ -63,3 +64,12 @@ class Results(object):
         return self.db.addDerivedFile(
             name, local, len(data), 0, 0, 0, 0, True, parent, "",
             self.module_name, "", "", TskData.EncodingType.NONE)
+
+    @contextlib.contextmanager
+    def temporary(self, content):
+        """Path of a copy that is deleted at the end of the with block."""
+        path = self.copy_to_temp(content)
+        try:
+            yield path
+        finally:
+            os.remove(path)

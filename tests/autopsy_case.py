@@ -39,13 +39,28 @@ class TestCase(object):
         self.source = self.db.addLocalFilesDataSource("device", "evidence", "UTC", transaction)
         transaction.commit()
 
-    def add(self, name, data):
-        path = os.path.join(self.inputs, "%d_%s" % (len(os.listdir(self.inputs)), name))
+    def directory(self, path, transaction):
+        """The folder object for a path such as /a/b/, created when needed."""
+        parent = self.source
+        for name in [n for n in path.split("/") if n]:
+            known = [c for c in parent.getChildren() if c.getName() == name]
+            parent = known[0] if known else self.db.addLocalDirectory(parent.getId(), name, transaction)
+        return parent
+
+    def add(self, name, data, folder="/"):
+        path = os.path.join(self.inputs, str(len(os.listdir(self.inputs))))
         with open(path, "wb") as handle:
             handle.write(data)
+        parts = [n for n in folder.split("/") if n]
+        for depth in range(1, len(parts) + 1):      # one transaction each, to find it again
+            transaction = self.db.beginTransaction()
+            parent = self.directory("/".join(parts[:depth]), transaction)
+            transaction.commit()
+        if not parts:
+            parent = self.source
         transaction = self.db.beginTransaction()
         result = self.db.addLocalFile(name, path, len(data), 0, 0, 0, 0, True,
-                                      TskData.EncodingType.NONE, self.source, transaction)
+                                      TskData.EncodingType.NONE, parent, transaction)
         transaction.commit()
         return result
 
@@ -58,8 +73,7 @@ class TestCase(object):
         rows = []
         for artifact in blackboard.getArtifacts(kind.getTypeID(), self.source.getId()):
             row = dict((a.getAttributeType().getTypeName(),
-                        a.getValueLong() if "DATETIME" in a.getAttributeType().getTypeName()
-                        or a.getAttributeType().getTypeName() == "TSK_PATH_ID"
+                        a.getValueLong() if str(a.getValueType()) in ("DATETIME", "Long", "LONG", "DateTime")
                         else a.getValueString()) for a in artifact.getAttributes())
             row["source"] = artifact.getParent().getName()
             rows.append(row)
