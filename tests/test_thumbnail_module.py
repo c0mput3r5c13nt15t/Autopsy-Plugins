@@ -77,6 +77,11 @@ class ThumbnailModuleTest(unittest.TestCase):
         self.assertEqual((files, total, len(problems)), (2, 1, 1))
         self.assertTrue("thumbcache_16.db" in problems[0])
 
+    def test_index_file_is_not_a_problem(self):
+        self.case.add("thumbcache_idx.db", b"IMMM" + b"\0" * 100)
+        self.run_module()
+        self.assertEqual(self.summary, (0, 0, []))
+
     def test_cancelled_job_stops(self):
         self.add_thumbs_db()
         self.assertEqual(self.run_module(cancelled=True), [])

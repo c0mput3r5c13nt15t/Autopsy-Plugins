@@ -69,7 +69,9 @@ class ThumbnailIngestModule(DataSourceIngestModule):
         self.origin = add("EVTK_CACHE_FORMAT", evtk_common.STRING, "Cache Format")
 
         manager = Case.getCurrentCase().getServices().getFileManager()
-        jobs = [(f, self.read_thumbcache) for f in manager.findFiles(dataSource, "thumbcache_%.db")]
+        # thumbcache_idx.db is only an index and holds no pictures.
+        jobs = [(f, self.read_thumbcache) for f in manager.findFiles(dataSource, "thumbcache_%.db")
+                if f.getName().lower() != "thumbcache_idx.db"]
         jobs += [(f, self.read_thumbs_db) for f in manager.findFiles(dataSource, "thumbs.db")]
         progressBar.switchToDeterminate(max(len(jobs), 1))
 
