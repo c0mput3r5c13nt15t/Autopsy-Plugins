@@ -16,6 +16,7 @@ UNINSTALL = ("Microsoft\\Windows\\CurrentVersion\\Uninstall",
              "Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall")
 # File types in which these programs could keep reports, searched in their folders.
 REPORT_TYPES = ("%.htm", "%.html", "%.txt", "%.log", "%.pdf", "%.xml")
+MAX_REPORT_SIZE = 32 * 1024 * 1024
 
 
 def tool_by_title(title):

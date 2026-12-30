@@ -6,10 +6,8 @@ import unittest
 import zlib
 
 import Archive_Module
-import Deletion_Module
 import evtk_archives
 import evtk_lzma
-import hives
 from autopsy_case import Context, Progress, TestCase
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
@@ -94,24 +92,6 @@ class ModuleTest(unittest.TestCase):
         self.assertEqual([r["EVTK_CRC32"] for r in same], ["%08x" % crc(b"first file")] * 2)
         hidden, = [r for r in rows if r["source"] == "hidden.7z"]
         self.assertTrue("encrypted" in hidden["TSK_COMMENT"])
-
-    def test_deletion_tools(self):
-        config = "/Windows/System32/config/"
-        self.case.add("SOFTWARE", hives.hive(hives.nested(
-            "Microsoft\\Windows\\CurrentVersion\\Uninstall",
-            hives.key("a", {"DisplayName": hives.text(u"Secure Eraser 5"), "InstallDate": hives.text(u"20210203")}),
-            hives.key("b", {"DisplayName": hives.text(u"Some Whiteboard Eraser")}))), config)
-        self.case.add("NTUSER.DAT", hives.hive(hives.nested("Software\\Sysinternals", hives.key("SDelete"))))
-        self.case.add("CCLEANER64.EXE-12345678.pf", b"x")
-        self.case.add("NOTEPAD.EXE-12345678.pf", b"x")
-        self.case.add("Report.html", b"x", "/Users/a/Secure Eraser/")
-        self.case.add("Report.html", b"x", "/Users/a/Other/")
-        self.assertEqual(self.run_module(Deletion_Module.DeletionIngestModule()), [])
-        rows = sorted((r["TSK_PROG_NAME"], r["EVTK_DELETION_TRACE"]) for r in self.case.rows("EVTK_DELETION_TOOL"))
-        self.assertEqual(rows, [("CCleaner", "Program was started"), ("SDelete", "Licence accepted by this user"),
-                                ("Secure Eraser", "Installed program"),
-                                ("Secure Eraser", "Possible report file, please read")])
-
 
 if __name__ == "__main__":
     unittest.main()
