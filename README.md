@@ -31,8 +31,6 @@ This is a repository of Autopsy Python Plugins.  You can download all of them an
     - [Parse Amache](#parse-amache)
     - [Process Appx Programs](#process-appx-programs)
     - [Process Appxreg Programs](#process-appxreg-programs)
-    - [Parse EVTX](#parse-evtx)
-    - [Parse EVTX by Event ID](#parse-evtx-by-event-id)
     - [Process Extract VSS](#process-extract-vss)
     - [Process Facebook Chats](#process-facebook-chats)
     - [Process Teracopy](#process-teracopy)
@@ -60,6 +58,7 @@ New modules, all in the `Evidence_Toolkit` folder. They need no bundled programs
 - **Secure Deletion Tools**: traces of Secure Eraser, Eraser, SDelete, CCleaner, BleachBit, WipeFile, File Shredder and PrivaZer: installed programs and program starts. Reads Secure Eraser's HTML reports and lists every deleted file with time, user and computer under Data Artifacts > Securely Deleted Files. Report files of the other programs are only pointed out.
 - **Embedded Files (binwalk style)**: finds files hidden in or appended to other files, such as an archive behind a picture, a program in a document or the parts of a firmware image. Lists offset, type and size and adds the found files to the case. Which files are scanned and up to what size (256 MB unless changed) is set in the module's options. It knows 21 formats and is not binwalk itself, which has no official Windows program: it does not unpack what it finds, does not measure entropy, and does not look inside compressed data. For RAR, bzip2 and Office files the size is unknown, so everything up to the end is saved.
 - **Browser Web Storage (LevelDB)**: what websites and apps stored in Chrome, Edge, Brave, Opera and Electron apps: Local Storage, Session Storage and IndexedDB, with site, name and value. Also lists overwritten and deleted values that are still in the files, and marks them. For Local Storage it shows when a site's data last changed, not when a single value did. From IndexedDB objects it reads the texts, not numbers or structure. An option also lists all other LevelDB databases without interpretation. Replaces the former LevelDB Parser, which needed a Windows program and mixed up all values without saying which site or file they came from.
+- **Windows Event Logs**: picks the events that matter from all .evtx files and says what each one means: logons and failed logons, USB devices and external disks, cleared logs, clock changes, new and deleted accounts, new services and tasks, start, shutdown and sleep, remote desktop, networks and Wi-Fi, installed programs, malware and PowerShell scripts. Every event has its time, so it also appears in Autopsy's timeline. Logons of Windows' own services are left out. More event IDs can be added in the settings. Replaces Parse EVTX and Parse EVTX by Event ID, which needed a Windows program and listed raw events with the time as plain text.
 
 ## Tests
 `tests/run.sh` runs all tests on Linux against the real Autopsy 4.23.1 libraries and a real case database. The first run downloads about 1.3 GB. See `tests/setup.sh` for what it needs.
@@ -138,12 +137,6 @@ Parse the SQLite database that has the Windows 10 Store/metro apps database.
 ### Process Appxreg Programs
 Parse the registry to read the Windows 10 Store/metro apps.
 
-### [Parse EVTX](./Process_EVTX/README.md)
-Export the Windows Event Logs and then call the command line version of the Export_EVTX program.  A SQLite database that contains the Event Log information is created and imported into the extracted view section of Autopsy.
-
-### Parse EVTX by Event ID
-Export all the Windows Event Logs and thenc all the command line version of the Export_EVTX program.  A SQLite database that conains the Event Log information is created then imported into the extracted view section of Autopsy as a Table based on Event_Log_Id.  the user can then run the module again and extract user supplied events from the Evtx SQLite database.
-
 ### Process Extract VSS
 Example of the different types of things you can do with Autopsy plugin?
 
@@ -203,8 +196,6 @@ The following plugins are compatible on Linux systems.  Other plugins may work, 
 * Parse Amache
 * Process Appx Programs
 * Process Appxreg Programs
-* Parse EVTX
-* Parse EVTX by Event ID
 * Process Prefetch V41
 * Process SRUDB
 * Process Teracopy
