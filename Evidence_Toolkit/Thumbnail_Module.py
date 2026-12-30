@@ -4,26 +4,17 @@ A thumbnail can prove that a picture was present after the original is gone.
 Every thumbnail becomes one row under Data Artifacts > Thumbnails, and the
 picture itself is added to the case below the database it came from.
 """
-import cgi
 import hashlib
-import os
 import re
 
-from java.lang import Exception as JavaException
-from java.util.logging import Level
-from org.sleuthkit.autopsy.coreutils import Logger
-from org.sleuthkit.autopsy.ingest import DataSourceIngestModule
-from org.sleuthkit.autopsy.ingest import IngestMessage
-from org.sleuthkit.autopsy.ingest import IngestModule
 from org.sleuthkit.autopsy.ingest import IngestModuleFactoryAdapter
-from org.sleuthkit.autopsy.ingest import IngestServices
-from org.sleuthkit.autopsy.casemodule import Case
 from org.sleuthkit.datamodel import AbstractFile
 from org.sleuthkit.datamodel import BlackboardAttribute
 
 # Autopsy takes this folder off the import path after loading the module, so
 # the toolkit's own files have to be imported here and not inside functions.
 import evtk_common
+import evtk_module
 import evtk_thumbcache
 import evtk_thumbsdb
 
@@ -50,58 +41,26 @@ class ThumbnailIngestModuleFactory(IngestModuleFactoryAdapter):
         return ThumbnailIngestModule()
 
 
-class ThumbnailIngestModule(DataSourceIngestModule):
-    _logger = Logger.getLogger(MODULE_NAME)
+class ThumbnailIngestModule(evtk_module.SourceModule):
+    name = MODULE_NAME
+    folder = "Thumbnails"
 
-    def __init__(self):
-        self.context = None
+    def prepare(self):
         self.children_of = None
-
-    def startUp(self, context):
-        self.context = context
-
-    def process(self, dataSource, progressBar):
-        self.results = evtk_common.Results(MODULE_NAME, "Thumbnails", self.context.getJobId())
         self.type = self.results.artifact_type("EVTK_THUMBNAIL", "Thumbnails")
+        self.types = [self.type]
         add = self.results.attribute_type
         self.cache_id = add("EVTK_CACHE_ID", evtk_common.STRING, "Thumbnail ID")
         self.dimensions = add("EVTK_DIMENSIONS", evtk_common.STRING, "Dimensions")
         self.origin = add("EVTK_CACHE_FORMAT", evtk_common.STRING, "Cache Format")
 
-        manager = Case.getCurrentCase().getServices().getFileManager()
+    def jobs(self, manager, dataSource):
         # thumbcache_idx.db is only an index and holds no pictures.
         jobs = [(f, self.read_thumbcache) for f in manager.findFiles(dataSource, "thumbcache_%.db")
                 if f.getName().lower() != "thumbcache_idx.db"]
-        jobs += [(f, self.read_thumbs_db) for f in manager.findFiles(dataSource, "thumbs.db")]
-        progressBar.switchToDeterminate(max(len(jobs), 1))
+        return jobs + [(f, self.read_thumbs_db) for f in manager.findFiles(dataSource, "thumbs.db")]
 
-        total = 0
-        problems = []
-        for done, (source, reader) in enumerate(jobs):
-            if self.context.isJobCancelled():
-                return IngestModule.ProcessResult.OK
-            progressBar.progress(source.getName(), done)
-            if source.getSize() == 0 or self.results.existing(source, self.type):
-                continue
-            path = None
-            found = []
-            try:
-                path = self.results.copy_to_temp(source)
-                for artifact in reader(source, path, problems):
-                    found.append(artifact)
-            except (Exception, JavaException) as error:
-                self.report_problem(problems, source, error)
-            finally:
-                if path and os.path.exists(path):
-                    os.remove(path)
-            # Entries read before an error are still evidence, so keep them.
-            self.results.post(found)
-            total += len(found)
-
-        self.finish(len(jobs), total, problems)
-        return IngestModule.ProcessResult.OK
-
-    def read_thumbcache(self, source, path, problems):
+    def read_thumbcache(self, source, path):
         cache = evtk_thumbcache.ThumbcacheFile(path)
         for entry in cache.entries():
             size = None
@@ -110,14 +69,14 @@ class ThumbnailIngestModule(DataSourceIngestModule):
             yield self.add_thumbnail(source, entry.cache_id, None, None, entry.data, size,
                                      "Thumbcache, " + cache.version_name)
         if cache.damaged_entries:
-            self.report_problem(problems, source, "%d damaged entries skipped" % cache.damaged_entries)
+            self.problem(source, "%d damaged entries skipped" % cache.damaged_entries)
 
-    def read_thumbs_db(self, source, path, problems):
+    def read_thumbs_db(self, source, path):
         with open(path, "rb") as handle:
             data = handle.read()
         for entry in evtk_thumbsdb.read_thumbs_db(data):
             if entry.data is None:
-                self.report_problem(problems, source, "stream %s has no readable picture" % entry.stream)
+                self.problem(source, "stream %s has no readable picture" % entry.stream)
             if entry.data is not None or entry.name:
                 yield self.add_thumbnail(source, entry.stream, entry.name, entry.modified,
                                          entry.data, None, "Thumbs.db")
@@ -152,18 +111,3 @@ class ThumbnailIngestModule(DataSourceIngestModule):
                                  if isinstance(c, AbstractFile))
             self.children_of = source.getId()
         return self.children.get(name)
-
-    def report_problem(self, problems, source, error):
-        text = "%s: %s" % (source.getUniquePath(), error)
-        problems.append(text)
-        self._logger.log(Level.WARNING, text)
-
-    def finish(self, files, total, problems):
-        kind = IngestMessage.MessageType.WARNING if problems else IngestMessage.MessageType.DATA
-        # Autopsy shows the details as HTML.
-        details = "%d thumbnails in %d database files." % (total, files)
-        if problems:
-            details += "<br>Problems:<br>" + "<br>".join([cgi.escape(p) for p in problems])
-        IngestServices.getInstance().postMessage(IngestMessage.createMessage(
-            kind, MODULE_NAME, "%d thumbnails found" % total
-            + (", %d problems" % len(problems) if problems else ""), details))
