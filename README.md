@@ -16,7 +16,6 @@ This is a repository of Autopsy Python Plugins.  You can download all of them an
     - [Cuckoo](#cuckoo)
     - [DJI Phantom Drone Parser](#dji-phantom-drone-parser)
     - [Parse File History](#parse-file-history)
-    - [LevelDB Parser](#leveldb-parser)
     - [MacFSEvents](#macfsevents)
     - [MacOSX Recent](#macosx-recent)
     - [MacOSX Safari](#macosx-safari)
@@ -60,6 +59,7 @@ New modules, all in the `Evidence_Toolkit` folder. They need no bundled programs
 - **Password-Protected Archives**: names, sizes and CRC32 checksums inside encrypted ZIP and 7z archives, without the password. Equal size and CRC32 point to the same file in two archives. Archives without encryption are left out. RAR is not supported. ZIP files with AES encryption often store no checksum.
 - **Secure Deletion Tools**: traces of Secure Eraser, Eraser, SDelete, CCleaner, BleachBit, WipeFile, File Shredder and PrivaZer: installed programs and program starts. Reads Secure Eraser's HTML reports and lists every deleted file with time, user and computer under Data Artifacts > Securely Deleted Files. Report files of the other programs are only pointed out.
 - **Embedded Files (binwalk style)**: finds files hidden in or appended to other files, such as an archive behind a picture, a program in a document or the parts of a firmware image. Lists offset, type and size and adds the found files to the case. Which files are scanned and up to what size (256 MB unless changed) is set in the module's options. It knows 21 formats and is not binwalk itself, which has no official Windows program: it does not unpack what it finds, does not measure entropy, and does not look inside compressed data. For RAR, bzip2 and Office files the size is unknown, so everything up to the end is saved.
+- **Browser Web Storage (LevelDB)**: what websites and apps stored in Chrome, Edge, Brave, Opera and Electron apps: Local Storage, Session Storage and IndexedDB, with site, name and value. Also lists overwritten and deleted values that are still in the files, and marks them. For Local Storage it shows when a site's data last changed, not when a single value did. From IndexedDB objects it reads the texts, not numbers or structure. An option also lists all other LevelDB databases without interpretation. Replaces the former LevelDB Parser, which needed a Windows program and mixed up all values without saying which site or file they came from.
 
 ## Tests
 `tests/run.sh` runs all tests on Linux against the real Autopsy 4.23.1 libraries and a real case database. The first run downloads about 1.3 GB. See `tests/setup.sh` for what it needs.
@@ -96,8 +96,6 @@ To-Do
 ### Parse File History
 Export the Catalog1.edb file and then call the command line version of the Expor_FileHistory.  A sqlite database that contains the File History information is created and then imported into the extracted view section of Autopsy.
 
-### LevelDB Parser
-To-Do
 ### MacFSEvents
 Export the .fsevents directory and run the FSEParser_v2.1.exe program against the exported data.  It will then import the SQLite database that was created from the program.
 ### MacOSX Recent
