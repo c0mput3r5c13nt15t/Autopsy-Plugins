@@ -12,12 +12,14 @@ import Archive_Module
 import BitLocker_Module
 import Deletion_Module
 import Embedded_Module
+import Event_Log_Module
 import FileZilla_VLC_Module
 import Thumbnail_Module
 import USB_Module
 import Web_Storage_Module
 import samples
 import test_deletion
+import test_event_logs
 import test_web_storage
 import test_windows_traces
 from autopsy_case import Context, Progress, TestCase
@@ -116,10 +118,14 @@ class BuiltinReportTest(unittest.TestCase):
         add("2021-02-03 04-05-06.html", test_deletion.report([("C:\\x\\secret.jpg", "File", "03.02.2021 04:05:06")]))
         add("thumbcache_96.db", samples.thumbcache(0x20, [("a1b2", samples.PNG)]))
         add("SYSTEM", test_windows_traces.UsbTest("run_module").system([]), "/Windows/System32/config")
+        log = test_event_logs.Log("Security")
+        log.add(*test_event_logs.logon("2"))
+        add("Security.evtx", log.data(), test_event_logs.FOLDER)
         for module in (Web_Storage_Module.WebStorageIngestModule(), Archive_Module.ArchiveIngestModule(),
                        Embedded_Module.EmbeddedIngestModule(), FileZilla_VLC_Module.FileZillaVlcIngestModule(),
                        BitLocker_Module.BitLockerIngestModule(), Deletion_Module.DeletionIngestModule(),
-                       Thumbnail_Module.ThumbnailIngestModule(), USB_Module.UsbIngestModule()):
+                       Thumbnail_Module.ThumbnailIngestModule(), USB_Module.UsbIngestModule(),
+                       Event_Log_Module.EventLogIngestModule()):
             module.startUp(Context())
             module.finish = lambda files, total, problems: None
             module.process(self.case.source, Progress())
@@ -133,6 +139,7 @@ class BuiltinReportTest(unittest.TestCase):
             "Secure Deletion Tools": ("Trace", "Deletion report"),
             "Securely Deleted Files": ("Path", "C:\\x\\secret.jpg"),
             "Thumbnails": ("Thumbnail ID", None),
+            "Windows Events": ("Event", "Logon (at the computer)"),
             "USB Storage Devices": ("Serial Number", "SERIAL123"),
         }
         for tables in (self.html_tables(), self.excel_tables()):
