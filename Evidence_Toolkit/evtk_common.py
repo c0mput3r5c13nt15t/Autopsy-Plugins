@@ -25,6 +25,7 @@ class Results(object):
         self.db = self.case.getSleuthkitCase()
         self.blackboard = self.db.getBlackboard()
         self.folder = folder
+        self.new_files = []
 
     def artifact_type(self, name, label):
         return self.blackboard.getOrAddArtifactType(
@@ -55,17 +56,21 @@ class Results(object):
         return path
 
     def add_file(self, parent, name, data):
-        """Stores data in the case and adds it as a file below parent."""
+        """Stores data (bytes, or an iterable of bytes) as a new file below parent."""
         relative = os.path.join(self.folder, str(parent.getId()))
         directory = os.path.join(self.case.getModuleDirectory(), relative)
         if not os.path.isdir(directory):
             os.makedirs(directory)
         with open(os.path.join(directory, name), "wb") as handle:
-            handle.write(data)
+            for part in ([data] if isinstance(data, bytes) else data):
+                handle.write(part)
+            size = handle.tell()
         local = os.path.join(self.case.getModuleOutputDirectoryRelativePath(), relative, name)
-        return self.db.addDerivedFile(
-            name, local, len(data), 0, 0, 0, 0, True, parent, "",
+        added = self.db.addDerivedFile(
+            name, local, size, 0, 0, 0, 0, True, parent, "",
             self.module_name, "", "", TskData.EncodingType.NONE)
+        self.new_files.append(added)
+        return added
 
     @contextlib.contextmanager
     def temporary(self, content):
@@ -104,3 +109,13 @@ class ContentFile(object):
             self.position += done
             count -= done
         return b"".join(parts)
+
+    def parts(self, offset, count):
+        """Yields count bytes from offset in pieces, for very large files."""
+        self.seek(offset)
+        while count > 0:
+            data = self.read(min(count, 1024 * 1024))
+            if not data:
+                break
+            yield data
+            count -= len(data)

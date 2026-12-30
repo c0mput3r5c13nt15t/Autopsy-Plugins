@@ -89,6 +89,10 @@ class TestCase(object):
 class Context(object):
     def __init__(self, cancelled=False):
         self.cancelled = cancelled
+        self.files = []     # handed over to the other ingest modules
+
+    def addFilesToJob(self, files):
+        self.files.extend(files)
 
     def isJobCancelled(self):
         return self.cancelled

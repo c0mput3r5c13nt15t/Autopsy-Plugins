@@ -10,6 +10,7 @@ from org.sleuthkit.autopsy.ingest import DataSourceIngestModule
 from org.sleuthkit.autopsy.ingest import IngestMessage
 from org.sleuthkit.autopsy.ingest import IngestModule
 from org.sleuthkit.autopsy.ingest import IngestServices
+from org.sleuthkit.autopsy.ingest import ModuleContentEvent
 
 import evtk_common
 
@@ -62,8 +63,17 @@ class SourceModule(DataSourceIngestModule):
             # Results read before an error are still evidence, so keep them.
             self.results.post(found)
             total += len(found)
+            self.announce(self.results.new_files)
+            self.results.new_files = []
         self.finish(len(jobs), total, self.problems)
         return IngestModule.ProcessResult.OK
+
+    def announce(self, files):
+        """Shows new files in the tree and lets the other modules analyse them."""
+        for new in files:
+            IngestServices.getInstance().fireModuleContentEvent(ModuleContentEvent(new))
+        if files:
+            self.context.addFilesToJob(files)
 
     def done_before(self, source):
         return any(self.results.existing(source, kind) for kind in self.types)
